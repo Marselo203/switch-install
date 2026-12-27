@@ -1,0 +1,29 @@
+# Construye desde packaging/arch:  makepkg -si
+pkgname=switch-install
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Instalador gráfico de juegos para Nintendo Switch vía DBI (MTP)"
+arch=('x86_64')
+license=('MIT')
+depends=('gvfs' 'gvfs-mtp' 'libxkbcommon' 'libglvnd' 'hicolor-icon-theme')
+optdepends=('libnotify: avisos al terminar cada juego'
+            'xdg-desktop-portal: selector de carpetas')
+makedepends=('cargo')
+options=('!lto' '!debug')
+
+build() {
+  cd "$startdir/../.."
+  cargo build --release --locked
+}
+
+check() {
+  cd "$startdir/../.."
+  cargo test --release --locked
+}
+
+package() {
+  cd "$startdir/../.."
+  install -Dm755 target/release/switch-install "$pkgdir/usr/bin/switch-install"
+  install -Dm644 assets/switch-install.desktop "$pkgdir/usr/share/applications/switch-install.desktop"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
