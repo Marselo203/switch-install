@@ -2,7 +2,7 @@
 name = "switch-install"
 version = "0.1.0"
 edition = "2024"
-description = "Instalador gráfico de juegos para Nintendo Switch vía DBI (MTP), para Linux y Windows"
+description = "Desktop app to install Nintendo Switch games over DBI (MTP), for Linux and Windows"
 license = "MIT"
 
 [profile.release]

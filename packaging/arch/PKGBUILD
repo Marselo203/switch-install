@@ -1,13 +1,13 @@
-# Construye desde packaging/arch:  makepkg -si
+# Build from packaging/arch:  makepkg -si
 pkgname=switch-install
 pkgver=0.1.0
 pkgrel=1
-pkgdesc="Instalador gráfico de juegos para Nintendo Switch vía DBI (MTP)"
+pkgdesc="Desktop app to install Nintendo Switch games over DBI (MTP)"
 arch=('x86_64')
 license=('MIT')
 depends=('gvfs' 'gvfs-mtp' 'libxkbcommon' 'libglvnd' 'hicolor-icon-theme')
-optdepends=('libnotify: avisos al terminar cada juego'
-            'xdg-desktop-portal: selector de carpetas')
+optdepends=('libnotify: notification when each game finishes'
+            'xdg-desktop-portal: folder picker')
 makedepends=('cargo')
 options=('!lto' '!debug')
 

@@ -1,50 +1,55 @@
-# Instalador para Switch
+# Switch Installer
 
-Programa con ventana para instalar juegos (`.nsp`, `.nsz`, `.xci`, `.xcz`) en una
-Nintendo Switch con **DBI**, por cable USB y el modo **MTP responder**.
-Funciona en **Arch Linux** y **Windows**.
+A desktop app to install games (`.nsp`, `.nsz`, `.xci`, `.xcz`) on a Nintendo
+Switch running **DBI**, over a USB cable using DBI's **MTP responder** mode.
+Runs on **Arch Linux** and **Windows**.
 
-> Proyecto no oficial, sin relación con Nintendo. Úsalo para instalar copias de
-> seguridad de tus propios juegos y homebrew.
+> Unofficial project, not affiliated with Nintendo. Use it to install backups of
+> games you own and homebrew.
 
-## Qué hace
+> The app's interface is in Spanish.
 
-- **Estado de la conexión:** indica si el Switch está conectado en modo DBI y si
-  se encuentra la carpeta de juegos.
-- **Espacio en el Switch:** una barra para la microSD y otra para la memoria
-  interna. Al marcar juegos muestra cuánto quedará libre y cambia de color:
-  verde si cabe, ámbar si queda casi lleno, rojo si no cabe (con cuántos GB faltan).
-- **Lista de juegos:** busca en la carpeta que elijas, incluidas sus subcarpetas.
-  Tiene buscador y muestra tamaño y tipo de cada archivo. Los `.nsz` y `.xcz`
-  salen marcados porque están comprimidos y su tamaño final es una estimación.
-- **Instalación en cola:** los juegos se copian uno tras otro, con una barra para
-  el archivo actual y otra para el total, velocidad, tiempo transcurrido, tiempo
-  restante, estado de cada juego y botón para cancelar.
-- **Avisos:** el botón **Instalar** se bloquea y explica por qué si no hay
-  conexión, si no cabe o si ya hay una instalación en curso.
+## Features
 
-## Antes de empezar (en el Switch)
+- **Connection status:** shows whether the Switch is connected in DBI mode and
+  whether your games folder is found.
+- **Switch storage:** one bar for the microSD card and one for internal memory.
+  When you select games, it shows how much space will be left and changes color:
+  green if they fit, amber if storage will be almost full, red if they don't fit
+  (with how many GB are missing).
+- **Game list:** scans the folder you choose, including subfolders. Has a search
+  box and shows each file's size and type. `.nsz` and `.xcz` files are marked
+  because they are compressed, so their installed size is an estimate.
+- **Install queue:** games are copied one after another, with a bar for the
+  current file and one for the whole queue, plus speed, elapsed time, time left,
+  per-game status and a cancel button.
+- **Guard rails:** the **Instalar** (Install) button is disabled, with the reason
+  shown, when the Switch isn't connected, the games don't fit, or an install is
+  already running.
 
-1. Abre **DBI**.
-2. Conecta el cable USB a la computadora.
-3. En DBI elige **Run MTP responder**.
+## Before you start (on the Switch)
+
+1. Open **DBI**.
+2. Connect the USB cable to your computer.
+3. In DBI choose **Run MTP responder**.
 
 ## Arch Linux
 
-Necesitas `gvfs` y `gvfs-mtp`, porque Linux habla con el Switch a través de GVfs.
+You need `gvfs` and `gvfs-mtp`, because on Linux the app talks to the Switch
+through GVfs.
 
-### Instalar con PKGBUILD
+### Install with the PKGBUILD
 
 ```sh
-git clone <url-del-repo> switch-install
+git clone https://github.com/Marselo203/switch-install.git
 cd switch-install/packaging/arch
 makepkg -si
 ```
 
-Esto instala `switch-install` y lo agrega al lanzador de aplicaciones como
-**Instalador para Switch**.
+This installs `switch-install` and adds **Instalador para Switch** to your app
+launcher.
 
-### Compilar a mano
+### Build by hand
 
 ```sh
 sudo pacman -S --needed rust gvfs gvfs-mtp
@@ -52,87 +57,84 @@ cargo build --release
 ./target/release/switch-install
 ```
 
-### Opcional: montar el Switch solo al conectarlo
+### Optional: mount the Switch as soon as it's plugged in
 
-El programa monta el Switch por su cuenta cuando lo necesita. Si además quieres
-que aparezca en tu gestor de archivos en cuanto lo conectas, agrega esta regla
-de udev:
+The app mounts the Switch by itself when it needs to. If you also want it to
+show up in your file manager as soon as you connect it, add this udev rule:
 
 ```sh
 # /etc/udev/rules.d/70-switch-dbi.rules
 ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="057e", ATTR{idProduct}=="201d", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}+="switch-mount.service"
 ```
 
-Necesitas también un servicio de usuario `switch-mount.service` que ejecute
-`gio mount` con la dirección MTP de tu Switch. Esa dirección sale con
-`gio mount -li`.
+You also need a user service `switch-mount.service` that runs `gio mount` with
+your Switch's MTP address. You can find that address with `gio mount -li`.
 
 ## Windows
 
-En Windows no hace falta instalar nada más: el programa usa la API de Windows
-para dispositivos MTP (WPD).
+Nothing else to install: the app uses Windows' own API for MTP devices
+(Windows Portable Devices, WPD).
 
-### Descargar
+### Download
 
-Baja `switch-install-windows-x86_64.exe` de la página **Releases** del repo y
-ábrelo.
+Get `switch-install-windows-x86_64.exe` from the repo's **Releases** page and
+run it.
 
-### Compilar
+### Build
 
-Instala Rust desde <https://rustup.rs> y ejecuta:
+Install Rust from <https://rustup.rs>, then run:
 
 ```powershell
 cargo build --release
 .\target\release\switch-install.exe
 ```
 
-## Uso
+## Usage
 
-1. Abre el programa.
-2. Pulsa **Cambiar…** y elige la carpeta donde están tus juegos. Queda guardada
-   para la próxima vez.
-3. Marca los juegos que quieras instalar.
-4. Elige el destino: **microSD** o **Memoria interna**.
-5. Pulsa **Instalar**.
+1. Open the app.
+2. Click **Cambiar…** (Change) and choose the folder that holds your games. It's
+   remembered for next time.
+3. Tick the games you want to install.
+4. Pick the destination: **microSD** or **Memoria interna** (internal memory).
+5. Click **Instalar** (Install).
 
-Mientras se instala, no desconectes el cable ni salgas de DBI.
+While installing, don't unplug the cable or leave DBI.
 
-### Desde la terminal
+### From the terminal
 
 ```sh
-switch-install                       # abre la ventana
-switch-install --cli                 # menú en la terminal
-switch-install sd   juego1.xci ...   # instala directo en la microSD
-switch-install nand juego.nsp        # instala directo en la memoria interna
+switch-install                       # open the window
+switch-install --cli                 # menu in the terminal
+switch-install sd   game1.xci ...    # install straight to the microSD card
+switch-install nand game.nsp         # install straight to internal memory
 ```
 
-## Problemas comunes
+## Troubleshooting
 
-| Problema | Qué hacer |
+| Problem | What to do |
 |---|---|
-| "Switch no conectado" | Revisa que DBI esté en **Run MTP responder** y prueba otro cable o puerto USB. |
-| La copia falla al empezar | Mira la pantalla del Switch. Si DBI habla de *keys*, *firmware* o *system version*, el juego necesita una versión de firmware más nueva. |
-| La copia se corta a mitad | Cierra otros programas que estén usando el Switch, como el explorador de archivos, y vuelve a intentarlo. |
-| El espacio sale "Sin datos" | El Switch está ocupado con otra copia. Espera a que termine y pulsa **Actualizar**. |
+| "Switch no conectado" (Switch not connected) | Check that DBI is on **Run MTP responder**, and try another USB cable or port. |
+| The copy fails right away | Look at the Switch screen. If DBI mentions *keys*, *firmware* or *system version*, the game needs newer firmware. |
+| The copy stops halfway | Close other programs using the Switch, such as your file manager, and try again. |
+| Storage shows "Sin datos" (no data) | The Switch is busy with another copy. Wait for it to finish and click **Actualizar** (Refresh). |
 
-## Cómo está hecho
+## How it's built
 
-Está escrito en Rust. La ventana usa [egui](https://github.com/emilk/egui).
+Written in Rust. The window uses [egui](https://github.com/emilk/egui).
 
-| Archivo | Contenido |
+| File | Contents |
 |---|---|
-| `src/main.rs` | Punto de entrada y modo terminal. |
-| `src/gui.rs` | La ventana. |
-| `src/core.rs` | Lista de juegos, tamaños y configuración. |
-| `src/mtp_linux.rs` | Conexión con el Switch en Linux, a través de GVfs (`gio`). |
-| `src/mtp_windows.rs` | Conexión con el Switch en Windows, a través de WPD. |
+| `src/main.rs` | Entry point and terminal mode. |
+| `src/gui.rs` | The window. |
+| `src/core.rs` | Game list, sizes and settings. |
+| `src/mtp_linux.rs` | Talking to the Switch on Linux, through GVfs (`gio`). |
+| `src/mtp_windows.rs` | Talking to the Switch on Windows, through WPD. |
 
-Pruebas: `cargo test`.
+Tests: `cargo test`.
 
-Al publicar una etiqueta `v*` en GitHub, el workflow
-`.github/workflows/release.yml` compila los ejecutables de Linux y Windows y
-los sube a **Releases**.
+Pushing a `v*` tag to GitHub runs `.github/workflows/release.yml`, which builds
+the Linux and Windows binaries and uploads them to **Releases**.
 
-## Licencia
+## License
 
-MIT. Ver [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
